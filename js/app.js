@@ -249,13 +249,39 @@ function grindPrincipleView(it){var imgs=it.images||[],h=top(it.title,it.back||'
  h+='</div>';
  if(it.buyUrl)h+='<div class="aged-buywrap"><a class="buy aged-buy" href="'+esc(it.buyUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(it.buyLabel||'구매하기')+'</a></div>';
  app.innerHTML=h}
+function grFmt(v){v=(v==null?'':String(v)).trim();return v?esc(v):'–'}
+function grinderView(it){window._grit=it||window._grit;var G=window.GRINDERS||[],s=st.gr||(st.gr={id:'',roast:'',dose:''}),h=top('그라인더별 분쇄도 수치','#/know-how/grind')+'<div class="pad gr-page">';
+ h+='<p class="q">⚙️ 그라인더별 분쇄도 수치</p><p class="qsub">사용하는 그라인더를 고르면 추천 수치를 알려드려요</p>';
+ if(!G.length){app.innerHTML=h+'<div class="card empty"><div class="ico">📝</div><b>준비 중</b><p>곧 그라인더별 분쇄도 수치를 알려드릴게요.</p></div></div>';return}
+ var g=G.filter(function(x){return x.id===s.id})[0];
+ h+='<label class="gr-lab" for="gr-sel">그라인더 선택</label><select id="gr-sel" class="gr-sel" onchange="grSet(\'id\',this.value)"><option value="">그라인더를 골라주세요</option>';
+ G.forEach(function(x){h+='<option value="'+esc(x.id)+'"'+(x.id===s.id?' selected':'')+'>'+esc(x.name)+'</option>'});h+='</select>';
+ if(!g){h+='<div class="card gr-hint">위에서 그라인더를 선택해 주세요</div>'}
+ else{var d=g.drip||{},e=g.espresso||{},t=e.table||{};
+  if(g.notation)h+='<p class="gr-not">수치 표기: '+esc(g.notation)+'</p>';
+  h+='<div class="card gr-card"><div class="gr-h">☕ 핸드드립</div><div class="gr-rng"><span>추천 수치 범위</span><b>'+grFmt(d.range)+'</b></div>'
+   +'<div class="gr-sub">분쇄 입자 크기별 수치</div>'
+   +'<div class="gr-row"><span>700µm</span><b>'+grFmt(d.um700)+'</b></div><div class="gr-row"><span>950µm</span><b>'+grFmt(d.um950)+'</b></div><div class="gr-row"><span>1150µm</span><b>'+grFmt(d.um1150)+'</b></div></div>';
+  h+='<div class="card gr-card"><div class="gr-h">⚡ 에스프레소</div><div class="gr-rng"><span>추천 수치 범위</span><b>'+grFmt(e.range)+'</b></div>'
+   +'<div class="gr-sub">배전도</div><div class="chips wrapchips">';
+  ['약배전','중배전','중강배전','강배전'].forEach(function(r){h+='<button type="button" class="chip'+(s.roast===r?' on':'')+'" onclick="grSet(\'roast\',\''+r+'\')">'+r+'</button>'});
+  h+='</div><div class="gr-sub">원두량</div><div class="chips wrapchips">';
+  ['18','20','22'].forEach(function(r){h+='<button type="button" class="chip'+(s.dose===r?' on':'')+'" onclick="grSet(\'dose\',\''+r+'\')">'+r+'g</button>'});
+  h+='</div>';
+  if(s.roast&&s.dose)h+='<div class="gr-res"><span>'+esc(s.roast)+' · '+esc(s.dose)+'g 적정 수치</span><b>'+grFmt((t[s.roast]||{})[s.dose])+'</b></div>';
+  else h+='<div class="gr-res gr-res0">배전도와 원두량을 선택하면 적정 수치가 나와요</div>';
+  h+='</div>'}
+ h+='<div class="kh-note gr-warn"><div class="kh-nl">유의사항</div><p>이 수치는 참고용 시작점이에요. 사용하는 원두 종류, 그라인더 날의 마모 상태, 그라인더의 개별 차이에 따라 수치가 달라질 수 있어요. 맛을 보며 조금씩 조절해 주세요.</p></div></div>';
+ app.innerHTML=h}
+window.grSet=function(k,v){var s=st.gr||(st.gr={id:'',roast:'',dose:''});s[k]=(s[k]===v&&k!=='id')?'':v;grinderView()};
 function knowhow(id){var K=window.KNOWHOW||[];if(id){var it=K.filter(function(x){return x.id==id})[0];if(!it){location.hash='#/know-how';return}
   if(it.tool==='grind'){grindView();return}
+  if(it.layout==='grinder'){grinderView(it);return}
   if(it.layout==='grind-principle'||it.layout==='aged'){grindPrincipleView(it);return}
   var h=top(it.title,it.back)+'<div class="pad">';
   if(it.sections&&it.sections.length)h+=khSections(it);
   else if(it.body&&it.body.length)h+='<p class="q">'+esc(it.icon||'')+' '+esc(it.title)+'</p>'+it.body.map(function(p){return '<p class="desc">'+esc(p)+'</p>'}).join('');
-  else if(it.id==='grind') h+='<p class="q">'+esc(it.icon||'')+' '+esc(it.title)+'</p>'+'<button type="button" class="bigbtn primary g-measure-enter" onclick="location.hash=\'#/know-how/grind-measure\'">내 분쇄도 측정하기<small>사진으로 분쇄 입자 크기를 가늠해요</small></button>'+'<button type="button" class="bigbtn" onclick="location.hash=\'#/know-how/grind-principle\'">분쇄도 조절 원리</button>';
+  else if(it.id==='grind') h+='<p class="q">'+esc(it.icon||'')+' '+esc(it.title)+'</p>'+'<button type="button" class="bigbtn primary g-measure-enter" onclick="location.hash=\'#/know-how/grind-measure\'">내 분쇄도 측정하기<small>사진으로 분쇄 입자 크기를 가늠해요</small></button>'+'<button type="button" class="bigbtn" onclick="location.hash=\'#/know-how/grind-principle\'">분쇄도 조절 원리</button>'+'<button type="button" class="bigbtn" onclick="location.hash=\'#/know-how/grinder-values\'"><span>그라인더별 분쇄도 수치'+((window.GRINDERS||[]).length?'':'<span class="gr-ready">준비 중</span>')+'</span><small>그라인더를 고르면 추천 수치를 알려줘요</small></button>';
   else h+='<p class="q">'+esc(it.icon||'')+' '+esc(it.title)+'</p>'+'<div class="card empty"><div class="ico">📝</div><b>내용 준비 중</b><p>곧 그냥커피의 노하우를 알려드릴게요.</p></div>';
   if(it.cta&&it.cta.href)h+='<button type="button" class="bigbtn primary aged-cta" onclick="location.hash=\''+esc(it.cta.href)+'\'">'+esc(it.cta.title)+'<small>'+esc(it.cta.desc||'')+'</small></button>';
   app.innerHTML=h+'</div>';return}

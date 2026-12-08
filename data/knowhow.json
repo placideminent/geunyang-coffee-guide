@@ -130,6 +130,14 @@
    ]
   },
   {
+   "id": "grinder-values",
+   "icon": "⚙️",
+   "title": "그라인더별 분쇄도 수치",
+   "hidden": true,
+   "layout": "grinder",
+   "back": "#/know-how/grind"
+  },
+  {
    "id": "grind",
    "icon": "⚙️",
    "title": "분쇄도 노하우",
