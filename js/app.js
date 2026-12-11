@@ -166,7 +166,7 @@ function agingCard(b){var a=b&&b.aging;if(!a)return '';return '<div class="card 
 function recipe(b,ri){var R=b.recipes||[];if(!R.length)return agingCard(b)+'<div class="card empty"><div class="ico">☕️</div><b>레시피 준비 중</b><p>곧 이 원두에 맞는 추출 레시피를 알려드릴게요.</p></div>';
  ri=Math.min(ri||0,R.length-1);var r=R[ri],h=agingCard(b)+'<div class="chips">';R.forEach(function(x,i){var lab=(x.method=='handdrip'||/^핸드드립/.test(x.title||''))?'핸드드립':x.title;h+='<button class="chip'+(i==ri?' on':'')+'" data-r="'+i+'">'+esc(lab)+'</button>'});
  h+='</div><div class="card">'+(r.sample?'<div class="sample">※ 샘플 레시피입니다 (화면 시연용, 추후 정식 데이터로 교체 예정)</div>':'')+'<b style="font-size:19px">'+esc(r.title)+'</b> <span class="muted">'+esc(r.subtitle||'')+'</span><div class="kv" style="margin-top:12px">';
- (r.items||[]).forEach(function(it){h+='<div><small>'+esc(it.label)+'</small><b>'+esc(it.value==null?'-':it.value)+'</b></div>'});h+='</div>';
+ (r.items||[]).forEach(function(it){h+='<div><small>'+esc(it.label)+'</small><b>'+esc(it.value==null?'-':it.value)+'</b>'+(it.label==='분쇄도'?'<button type="button" class="gr-inline" onclick="location.hash=\'#/know-how/grinder-values\'">그라인더별 분쇄도 ›</button>':'')+'</div>'});h+='</div>';
  if(r.steps&&r.steps.length){h+='<ol class="steps">';r.steps.forEach(function(s,i){h+='<li data-t="'+s.time+'"><span class="t">'+fmt(s.time)+'</span><span>'+(s.label?'<b>('+esc(s.label)+')</b> ':'')+esc(s.text)+'</span></li>'});
   h+='</ol><div class="timer"><div class="clock" id="clk">00:00</div><button class="go" id="tgo">시작</button><button id="trs">리셋</button></div>'}
  if(r.tip)h+='<p class="desc tip" style="margin-top:14px">⏱ '+esc(r.tip)+'</p>';
@@ -258,19 +258,28 @@ function grinderView(it){window._grit=it||window._grit;var G=window.GRINDERS||[]
  G.forEach(function(x){h+='<option value="'+esc(x.id)+'"'+(x.id===s.id?' selected':'')+'>'+esc(x.name)+'</option>'});h+='</select>';
  if(!g){h+='<div class="card gr-hint">위에서 그라인더를 선택해 주세요</div>'}
  else{var d=g.drip||{},e=g.espresso||{},t=e.table||{};
+  var grOk=function(v){return v!=null&&String(v).trim()!==''};
   if(g.notation)h+='<p class="gr-not">수치 표기: '+esc(g.notation)+'</p>';
-  h+='<div class="card gr-card"><div class="gr-h">☕ 핸드드립</div><div class="gr-rng"><span>추천 수치 범위</span><b>'+grFmt(d.range)+'</b></div>'
-   +'<div class="gr-sub">분쇄 입자 크기별 수치</div>'
-   +'<div class="gr-row"><span>700µm</span><b>'+grFmt(d.um700)+'</b></div><div class="gr-row"><span>950µm</span><b>'+grFmt(d.um950)+'</b></div><div class="gr-row"><span>1150µm</span><b>'+grFmt(d.um1150)+'</b></div></div>';
-  h+='<div class="card gr-card"><div class="gr-h">⚡ 에스프레소</div><div class="gr-rng"><span>추천 수치 범위</span><b>'+grFmt(e.range)+'</b></div>'
-   +'<div class="gr-sub">배전도</div><div class="chips wrapchips">';
+  var dsz=[['750µm','저온 추출',d.um750],['950µm','기본',d.um950],['1100µm','Tea-Like',d.um1100]].filter(function(x){return grOk(x[2])});
+  if(grOk(d.range)||dsz.length){
+   h+='<div class="card gr-card"><div class="gr-h">☕ 핸드드립</div>';
+   if(grOk(d.range))h+='<div class="gr-rng"><span>추천 수치 범위</span><b>'+grFmt(d.range)+'</b></div>';
+   if(dsz.length){h+='<div class="gr-sub">분쇄 입자 크기별 수치</div>';dsz.forEach(function(x){h+='<div class="gr-row"><span>'+x[0]+'<small class="gr-tag">'+x[1]+'</small></span><b>'+grFmt(x[2])+'</b></div>'})}
+   h+='</div>'}
+  var espAny=grOk(e.range)||['약배전','중배전','중강배전','강배전'].some(function(r){var row=t[r]||{};return ['18','20','22'].some(function(q){return grOk(row[q])})});
+  if(!espAny){
+   h+='<div class="card gr-card"><div class="gr-h">⚡ 에스프레소</div><div class="gr-res gr-res0">에스프레소 수치는 준비 중이에요</div></div>'}
+  else{
+  h+='<div class="card gr-card"><div class="gr-h">⚡ 에스프레소</div>';
+  if(grOk(e.range))h+='<div class="gr-rng"><span>추천 수치 범위</span><b>'+grFmt(e.range)+'</b></div>';
+  h+='<div class="gr-sub">배전도</div><div class="chips wrapchips">';
   ['약배전','중배전','중강배전','강배전'].forEach(function(r){h+='<button type="button" class="chip'+(s.roast===r?' on':'')+'" onclick="grSet(\'roast\',\''+r+'\')">'+r+'</button>'});
   h+='</div><div class="gr-sub">원두량</div><div class="chips wrapchips">';
   ['18','20','22'].forEach(function(r){h+='<button type="button" class="chip'+(s.dose===r?' on':'')+'" onclick="grSet(\'dose\',\''+r+'\')">'+r+'g</button>'});
   h+='</div>';
-  if(s.roast&&s.dose)h+='<div class="gr-res"><span>'+esc(s.roast)+' · '+esc(s.dose)+'g 적정 수치</span><b>'+grFmt((t[s.roast]||{})[s.dose])+'</b></div>';
+  if(s.roast&&s.dose){var ev=(t[s.roast]||{})[s.dose];h+='<div class="gr-res'+(grOk(ev)?'':' gr-res0')+'"><span>'+esc(s.roast)+' · '+esc(s.dose)+'g 적정 수치</span><b>'+(grOk(ev)?grFmt(ev):'준비 중')+'</b></div>'}
   else h+='<div class="gr-res gr-res0">배전도와 원두량을 선택하면 적정 수치가 나와요</div>';
-  h+='</div>'}
+  h+='</div>'}}
  h+='<div class="kh-note gr-warn"><div class="kh-nl">유의사항</div><p>이 수치는 참고용 시작점이에요. 사용하는 원두 종류, 그라인더 날의 마모 상태, 그라인더의 개별 차이에 따라 수치가 달라질 수 있어요. 맛을 보며 조금씩 조절해 주세요.</p></div></div>';
  app.innerHTML=h}
 window.grSet=function(k,v){var s=st.gr||(st.gr={id:'',roast:'',dose:''});s[k]=(s[k]===v&&k!=='id')?'':v;grinderView()};
